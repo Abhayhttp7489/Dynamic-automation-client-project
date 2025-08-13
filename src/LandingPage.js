@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './LandingPage.css';
 
 const productDetails = {
@@ -166,16 +166,15 @@ const productDetails = {
 };
 
 const heroImages = [
-  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80', // Blue abstract
-  'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=900&q=80', // Blue geometric
-  'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=900&q=80', // Blue digital
-  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80', // Blue wavy lines (repeat for effect)
+  'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
 ];
 
 const Modal = ({ product, onClose }) => {
   if (!product) return null;
   
-  // Ensure all arrays exist with defaults
   const features = product.features || [];
   const applications = product.applications || [];
   const brands = product.brands || [];
@@ -263,34 +262,186 @@ const Modal = ({ product, onClose }) => {
 const LandingPage = () => {
   const [currentImage, setCurrentImage] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionsRef = useRef({});
 
+  // Smooth scroll function
+  const scrollToSection = (elementId) => {
+    setIsScrolling(true);
+    const element = document.getElementById(elementId);
+    if (element) {
+      const headerOffset = 80;
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+
+      setTimeout(() => setIsScrolling(false), 1000);
+    }
+  };
+
+  // Handle navigation clicks
+  const handleNavClick = (e, sectionId) => {
+    e.preventDefault();
+    if (!isScrolling) {
+      scrollToSection(sectionId);
+      setIsMenuOpen(false);
+    }
+  };
+
+  // Intersection Observer for animations
+  useEffect(() => {
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -20% 0px' }
+    );
+
+    // Function to observe headings
+    const observeHeadings = () => {
+      const headingNodes = document.querySelectorAll('.section-header');
+      headingNodes.forEach((node) => {
+        sectionObserver.observe(node);
+        // Check if element is already in view on page load
+        const rect = node.getBoundingClientRect();
+        const isInView = rect.top < window.innerHeight && rect.bottom > 0;
+        if (isInView) {
+          node.classList.add('in-view');
+        }
+      });
+    };
+
+    // Initial observation
+    observeHeadings();
+
+    // Re-observe after a short delay to ensure elements are rendered
+    const timeoutId = setTimeout(observeHeadings, 100);
+
+    return () => {
+      sectionObserver.disconnect();
+      clearTimeout(timeoutId);
+    };
+  }, []);
+
+  // Active section tracking
+  useEffect(() => {
+    const activeObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+
+    const sections = document.querySelectorAll('section');
+    sections.forEach((section) => activeObserver.observe(section));
+
+    return () => activeObserver.disconnect();
+  }, []);
+
+  // Parallax scrolling effect
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Hero image slider
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % heroImages.length);
-    }, 4000);
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
+  // Initial animation
+  useEffect(() => {
+    setIsVisible(true);
+  }, []);
+
   return (
-    <div className="landing-page">
+    <div className={`landing-page ${isVisible ? 'visible' : ''}`}>
       {/* Header */}
-      <header className="header">
-        <div className="logo-placeholder">LOGO</div>
-        <nav className="nav">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#products">Products</a>
-          <a href="#services">Services</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <div className="header-contact">
-          <span>+91-9411246406</span>
-          <span>dynamics.deepakverma@gmail.com</span>
+      <header className={`header ${scrollY > 100 ? 'scrolled' : ''}`}>
+        <div className="logo">
+          <img src="/dynamic-logo.png" alt="Dynamics Automation Logo" />
         </div>
+        
+        <nav className={`nav ${isMenuOpen ? 'open' : ''}`}>
+          <a 
+            href="#home" 
+            onClick={(e) => handleNavClick(e, 'home')}
+            className={activeSection === 'home' ? 'active' : ''}
+          >
+            Home
+          </a>
+          <a 
+            href="#about" 
+            onClick={(e) => handleNavClick(e, 'about')}
+            className={activeSection === 'about' ? 'active' : ''}
+          >
+            About
+          </a>
+          <a 
+            href="#products" 
+            onClick={(e) => handleNavClick(e, 'products')}
+            className={activeSection === 'products' ? 'active' : ''}
+          >
+            Products
+          </a>
+          <a 
+            href="#services" 
+            onClick={(e) => handleNavClick(e, 'services')}
+            className={activeSection === 'services' ? 'active' : ''}
+          >
+            Services
+          </a>
+          <a 
+            href="#footer" 
+            onClick={(e) => handleNavClick(e, 'footer')}
+            className={activeSection === 'footer' ? 'active' : ''}
+          >
+            Reach Us
+          </a>
+
+        </nav>
+
+        <div className="header-contact">
+          <span className="contact-phone">+91-9411246406</span>
+          <span className="contact-email">dynamics.deepakverma@gmail.com</span>
+        </div>
+
+        <button 
+          className={`mobile-menu-btn ${isMenuOpen ? 'open' : ''}`}
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
       </header>
 
       {/* Hero Section */}
       <section className="hero" id="home">
+        <div className="hero-background">
         <div className="hero-image-slider">
           {heroImages.map((img, idx) => (
             <img
@@ -302,22 +453,100 @@ const LandingPage = () => {
             />
           ))}
         </div>
+          <div className="hero-overlay"></div>
+        </div>
+        
         <div className="hero-content">
-          <h1>DYNAMICS AUTOMATION</h1>
+          <div className="hero-badge">
+            <span>Leading Industrial Automation Solutions</span>
+          </div>
+          <h1 className="hero-title">
+            <span className="title-line">DYNAMICS</span>
+            <span className="title-line">AUTOMATION</span>
+          </h1>
           <p className="tagline">Committed to Complete Customer Satisfaction</p>
           <p className="intro">Dynamics Automation is an electrical & automation company providing innovative solutions for various industrial sectors, with expertise in Pulp & Paper, Sugar, Solar, and Printing Packaging.</p>
+          
+          <div className="hero-cta">
+            <button className="cta-btn primary" onClick={() => scrollToSection('products')}>
+              Explore Products
+            </button>
+            <button className="cta-btn secondary" onClick={() => scrollToSection('services')}>
+              View Services
+            </button>
+          </div>
+
+          <div className="hero-stats">
+            <div className="stat-item">
+              <span className="stat-number">500+</span>
+              <span className="stat-label">Projects Completed</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-number">15+</span>
+              <span className="stat-label">Years Experience</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-number">100%</span>
+              <span className="stat-label">Customer Satisfaction</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="scroll-indicator">
+          <div className="scroll-arrow"></div>
         </div>
       </section>
 
       {/* About Section */}
       <section className="about" id="about">
+        <div className="container">
+          <div className="section-header">
         <h2>About Us</h2>
+            <p className="section-subtitle">Your Trusted Partner in Industrial Automation</p>
+          </div>
+          
+          <div className="about-content">
+            <div className="about-text">
         <p>We are committed to achieving complete customer satisfaction. Our Ghaziabad workshop is equipped for automation system design and manufacturing, including panels for Drives, PLCs (ABB, SIEMENS, ALLEN BRADLEY, MITSUBISHI), DCS, PCCs, MCCs, APFCs, and Motors. We also provide services and spares for Drives, PLCs, Solar, and more.</p>
+              
+              <div className="about-features">
+                <div className="feature">
+                  <div className="feature-icon">🏭</div>
+                  <h4>Industrial Expertise</h4>
+                  <p>Specialized in multiple industrial sectors</p>
+                </div>
+                <div className="feature">
+                  <div className="feature-icon">⚡</div>
+                  <h4>Advanced Technology</h4>
+                  <p>State-of-the-art automation solutions</p>
+                </div>
+                <div className="feature">
+                  <div className="feature-icon">🔧</div>
+                  <h4>Quality Service</h4>
+                  <p>Comprehensive support and maintenance</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="about-image">
+              <div className="image-placeholder">
+                <div className="placeholder-content">
+                  <span>Our Workshop</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Products & Services Section */}
       <section className="products" id="products">
+        <div className="container">
+          <div className="section-header">
         <h2>Products We Deal In</h2>
+            <p className="section-subtitle">Comprehensive Industrial Automation Solutions</p>
+          </div>
+          
         <div className="product-cards">
           {Object.keys(productDetails).map((key) => (
             <div 
@@ -325,7 +554,10 @@ const LandingPage = () => {
               className="product-card"
               onClick={() => setSelectedProduct(productDetails[key])}
             >
-              {key}
+                <div className="card-icon">⚙️</div>
+                <h3>{key}</h3>
+                <p>Click to learn more about our {key.toLowerCase()} solutions</p>
+                <div className="card-arrow">→</div>
             </div>
           ))}
           {selectedProduct && (
@@ -334,61 +566,226 @@ const LandingPage = () => {
               onClose={() => setSelectedProduct(null)}
             />
           )}
+          </div>
         </div>
       </section>
 
       {/* Applications Section */}
       <section className="applications" id="services">
-        <h2>Applications</h2>
-        <div className="application-cards">
-          <div className="application-card">
-            <h3>Sugar Applications</h3>
-            <ul>
-              <li>AC Drives for Sugar Milling</li>
-              <li>Bagging Machine</li>
-              <li>DC Drives for Centrifugal Machines</li>
-              <li>PAN Automation</li>
-              <li>Boiler & Mill Automation</li>
-              <li>Turbine Electrical Metering Panel</li>
-              <li>VFDs & DC Drives for Power Factor Control</li>
-            </ul>
+        <div className="container">
+          <div className="section-header">
+            <h2>Our Applications</h2>
+            <p className="section-subtitle">Specialized Solutions for Every Industry</p>
           </div>
-          <div className="application-card">
+          
+          {/* Sugar Applications Section */}
+          <div 
+            className="applications-section sugar-applications"
+            style={{
+              transform: `translateY(${Math.min(50, Math.max(0, scrollY * 0.03))}px)`,
+            }}
+          >
+            <h3>Sugar Applications</h3>
+            <div className="applications-grid">
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="AC Drives for Sugar Milling" />
+                </div>
+                <h4>AC Drives for Sugar Milling Applications</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Bagging Machine" />
+                </div>
+                <h4>Bagging Machine</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="DC Drives with Automation for Centrifugal Machines" />
+                </div>
+                <h4>DC Drives with Automation for Centrifugal Machines</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Repairing Work / Job Work / Supply" />
+                </div>
+                <h4>Repairing Work / Job Work / Supply</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="AC/DC Drives Power Card, Control Card, Field Card" />
+                </div>
+                <h4>AC/DC Drives Power Card, Control Card, Field Card (All Makes)</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="IGBT of All Makes Drives" />
+                </div>
+                <h4>IGBT of All Makes Drives</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Any Type of PLC, Controller" />
+                </div>
+                <h4>Any Type of PLC, Controller</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="AC/DC Complete Drive of All Makes" />
+                </div>
+                <h4>AC/DC Complete Drive of All Makes</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="All Makes Breaker" />
+                </div>
+                <h4>All Makes Breaker</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Pan Automation" />
+                </div>
+                <h4>Pan Automation</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Boiler Automation with All Instruments & Electrical Panel Erection and Commissioning" />
+                </div>
+                <h4>Boiler Automation with All Instruments & Electrical Panel Erection and Commissioning (Triveni Sugars, DCM Cement, etc.)</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Mill Automation with All Instruments & Electrical Panel Erection and Commissioning" />
+                </div>
+                <h4>Mill Automation with All Instruments & Electrical Panel Erection and Commissioning</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Turbine Electrical Metering Panel & Instruments Panel Erection and Commissioning" />
+                </div>
+                <h4>Turbine Electrical Metering Panel & Instruments Panel Erection and Commissioning (Triveni Sugars, DCM Cement, etc.)</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="VFDs and DC Drive for Other Applications & Power Factor Control Panel" />
+                </div>
+                <h4>VFDs and DC Drive for Other Applications & Power Factor Control Panel</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Thyristor, Fuse, DC Tachogenerator, Proximity, Limit Switch, Transmitter, and Field Instruments" />
+                </div>
+                <h4>Thyristor, Fuse, DC Tachogenerator, Proximity, Limit Switch, Transmitter, and Field Instruments</h4>
+              </div>
+            </div>
+          </div>
+          
+          {/* Rolling Mill Applications Section */}
+          <div 
+            className="applications-section rolling-mill-applications"
+            style={{
+              transform: `translateY(${Math.min(30, Math.max(0, scrollY * 0.02))}px)`,
+            }}
+          >
             <h3>Rolling Mill Applications</h3>
-            <ul>
-              <li>DC Drives for Continuous Stand</li>
-              <li>DC Drives for Inter Mill Stand</li>
-              <li>DC Drives for Finish Mill Stand</li>
-              <li>DC Drives for Flying Shear</li>
-              <li>DC Drives for Tale Breaker</li>
-              <li>AC Drives for Pinch Roll</li>
-            </ul>
+            <div className="applications-grid">
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="DC Drives for Continuous Stand Application" />
+                </div>
+                <h4>DC Drives for Continuous Stand Application</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="DC Drives for Inter Mill Stand Application" />
+                </div>
+                <h4>DC Drives for Inter Mill Stand Application</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="DC Drives for Finish Mill Stand Application" />
+                </div>
+                <h4>DC Drives for Finish Mill Stand Application</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="DC Drives for Flying Shear Application" />
+                </div>
+                <h4>DC Drives for Flying Shear Application</h4>
+              </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="DC Drives for Tail Breaker Application" />
+          </div>
+                <h4>DC Drives for Tail Breaker Application</h4>
+        </div>
+              
+              <div className="application-card">
+                <div className="card-image">
+                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="AC Drives for Pinch Roll Application" />
+                </div>
+                <h4>AC Drives for Pinch Roll Application</h4>
+              </div>
+          </div>
           </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section className="contact" id="contact">
-        <h2 className="contact-title">Contact Us</h2>
-        <div className="contact-flex">
-          <div className="contact-details">
-            <p className="contact-name"><strong>DEEPAK VERMA</strong></p>
-            <p>Director – Customer Support</p>
-            <p>1067, Ramnagar, Arthala, Mohannagar Ghaziabad-201001</p>
-            <p><span className="contact-icon">📞</span> +91-9411246406, 7906042050</p>
-            <p><span className="contact-icon">✉️</span> dynamics.deepakverma@gmail.com</p>
-          </div>
-          <div className="contact-image">
-            <img src="/Support_Hero.webp" alt="Support Hero" />
-          </div>
-        </div>
-      </section>
+
 
       {/* Footer */}
-      <footer className="footer">
+      <footer className="footer" id="footer">
         <div className="footer-content">
+          <div className="footer-section">
+            <div className="footer-logo">
+              <img src="/dynamic-logo.png" alt="Dynamics Automation" />
+            </div>
+            <p>Your trusted partner in industrial automation solutions</p>
+          </div>
+          
+          <div className="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="#home">Home</a></li>
+              <li><a href="#about">About</a></li>
+              <li><a href="#products">Products</a></li>
+              <li><a href="#services">Services</a></li>
+            </ul>
+          </div>
+          
+          <div className="footer-section">
+            <h4>Contact Info</h4>
+            <p>+91-9411246406</p>
+            <p>dynamics.deepakverma@gmail.com</p>
+            <p>Ghaziabad, Uttar Pradesh</p>
+          </div>
+          
+          <div className="footer-section">
+            <h4>Quality Policy</h4>
+            <p>We are committed to our present and future customers regarding the quality of our products and customer support.</p>
+          </div>
+        </div>
+        
+        <div className="footer-bottom">
           <span>&copy; {new Date().getFullYear()} Dynamics Automation. All rights reserved.</span>
-          <span>Quality Policy: We are committed to our present and future customers regarding the quality of our products and customer support.</span>
         </div>
       </footer>
     </div>
