@@ -442,24 +442,10 @@ const LandingPage = () => {
       {/* Hero Section */}
       <section className="hero" id="home">
         <div className="hero-background">
-        <div className="hero-image-slider">
-          {heroImages.map((img, idx) => (
-            <img
-              key={img + idx}
-              src={img}
-              alt="Automation Hero"
-              className={`hero-img${idx === currentImage ? ' active' : ''}`}
-              style={{ left: `${(idx - currentImage) * 100}%` }}
-            />
-          ))}
-        </div>
           <div className="hero-overlay"></div>
         </div>
         
         <div className="hero-content">
-          <div className="hero-badge">
-            <span>Leading Industrial Automation Solutions</span>
-          </div>
           <h1 className="hero-title">
             <span className="title-line">DYNAMICS</span>
             <span className="title-line">AUTOMATION</span>
@@ -471,29 +457,14 @@ const LandingPage = () => {
             <button className="cta-btn primary" onClick={() => scrollToSection('products')}>
               Explore Products
             </button>
-            <button className="cta-btn secondary" onClick={() => scrollToSection('services')}>
-              View Services
-            </button>
-          </div>
-
-          <div className="hero-stats">
-            <div className="stat-item">
-              <span className="stat-number">500+</span>
-              <span className="stat-label">Projects Completed</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-number">15+</span>
-              <span className="stat-label">Years Experience</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-number">100%</span>
-              <span className="stat-label">Customer Satisfaction</span>
-            </div>
           </div>
         </div>
 
         <div className="scroll-indicator">
-          <div className="scroll-arrow"></div>
+          <div className="scroll-circle">
+            <span>SCROLL</span>
+          </div>
+          <div className="scroll-line"></div>
         </div>
       </section>
 
@@ -507,25 +478,19 @@ const LandingPage = () => {
           
           <div className="about-content">
             <div className="about-text">
-        <p>We are committed to achieving complete customer satisfaction. Our Ghaziabad workshop is equipped for automation system design and manufacturing, including panels for Drives, PLCs (ABB, SIEMENS, ALLEN BRADLEY, MITSUBISHI), DCS, PCCs, MCCs, APFCs, and Motors. We also provide services and spares for Drives, PLCs, Solar, and more.</p>
-              
-              <div className="about-features">
-                <div className="feature">
-                  <div className="feature-icon">🏭</div>
-                  <h4>Industrial Expertise</h4>
-                  <p>Specialized in multiple industrial sectors</p>
-                </div>
-                <div className="feature">
-                  <div className="feature-icon">⚡</div>
-                  <h4>Advanced Technology</h4>
-                  <p>State-of-the-art automation solutions</p>
-                </div>
-                <div className="feature">
-                  <div className="feature-icon">🔧</div>
-                  <h4>Quality Service</h4>
-                  <p>Comprehensive support and maintenance</p>
-                </div>
-              </div>
+              <p><strong>Dynamics Automation</strong> is an Electrical & Automation company, formed to provide reliable automation solutions to various industrial sectors with a thrust in Pulp & Paper, Sugar, Solar, and Printing & Packaging.</p>
+              <p>We are committed to achieving complete customer satisfaction. Our Ghaziabad workshop houses a complete automation system design and manufacturing facility for panels of Drives, PLCs (ABB, SIEMENS, ALLEN BRADLEY, MITSUBISHI), DCS, PCCs, MCCs, APFCs, and Motors.</p>
+              <p>Dynamics also deals in Motors, Drives (DC/AC) spares, PLCs, Solar plates, and provides services in Drives, PLCs, and Solar systems.</p>
+              <p>We undertake retrofit jobs and provide solutions for challenges in existing systems, leveraging comprehensive knowledge and experience of the latest trends in automation such as Ethernet, Profibus, Profinet, and OPC. We also develop custom-built SCADA and reporting packages based on Visual Basic and OPC clients that can integrate with standard products as well as existing plant systems.</p>
+
+              <ul className="about-list">
+                <li className="about-item"><span className="dot"></span><span>Industry focus: Pulp & Paper, Sugar, Solar, Printing & Packaging</span></li>
+                <li className="about-item"><span className="dot"></span><span>In-house design and manufacturing for panels: Drives, PLCs, DCS, PCCs, MCCs, APFCs, Motors</span></li>
+                <li className="about-item"><span className="dot"></span><span>Brands competency: ABB, SIEMENS, ALLEN BRADLEY, MITSUBISHI</span></li>
+                <li className="about-item"><span className="dot"></span><span>Services and spares for Drives, PLCs, and Solar systems</span></li>
+                <li className="about-item"><span className="dot"></span><span>Retrofit expertise and seamless integration with existing systems</span></li>
+                <li className="about-item"><span className="dot"></span><span>Custom SCADA and reporting solutions using Visual Basic and OPC clients</span></li>
+              </ul>
             </div>
             
             <div className="about-image">
@@ -554,10 +519,18 @@ const LandingPage = () => {
               className="product-card"
               onClick={() => setSelectedProduct(productDetails[key])}
             >
-                <div className="card-icon">⚙️</div>
-                <h3>{key}</h3>
-                <p>Click to learn more about our {key.toLowerCase()} solutions</p>
-                <div className="card-arrow">→</div>
+                <div className="card-content">
+                  <div className="card-icon">⚙️</div>
+                  <h3>{key}</h3>
+                  <p>Click to learn more about our {key.toLowerCase()} solutions</p>
+                  <div className="card-arrow">→</div>
+                </div>
+                <div className="card-overlay">
+                  <button className="view-btn">
+                    <span>→</span>
+                    <span>VIEW</span>
+                  </button>
+                </div>
             </div>
           ))}
           {selectedProduct && (
