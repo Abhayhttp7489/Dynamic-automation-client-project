@@ -337,21 +337,34 @@ const LandingPage = () => {
 
   // Active section tracking
   useEffect(() => {
-    const activeObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
+    const handleScroll = () => {
+      const sections = document.querySelectorAll('section, footer');
+      const scrollPosition = window.scrollY + 150; // Increased offset for better detection
 
-    const sections = document.querySelectorAll('section');
-    sections.forEach((section) => activeObserver.observe(section));
+      let currentSection = 'home';
 
-    return () => activeObserver.disconnect();
+      sections.forEach((section) => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.offsetHeight;
+        const sectionId = section.id;
+
+        // Check if we're at the very bottom of the page (footer)
+        if (scrollPosition + window.innerHeight >= document.documentElement.scrollHeight - 50) {
+          currentSection = 'footer';
+        }
+        // Check if current scroll position is within this section
+        else if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+          currentSection = sectionId;
+        }
+      });
+
+      setActiveSection(currentSection);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // Check initial position
+
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   // Parallax scrolling effect
