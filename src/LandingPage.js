@@ -507,9 +507,9 @@ const LandingPage = () => {
             </div>
             
             <div className="about-image">
-              <div className="image-placeholder">
-                <div className="placeholder-content">
-                  <span>Our Workshop</span>
+              <div className="workshop-image">
+                <img src="/intro-image.jpg" alt="Our Workshop - Dynamics Automation" />
+                <div className="image-overlay">
                 </div>
               </div>
             </div>
