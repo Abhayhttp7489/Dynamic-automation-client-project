@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import './LandingPage.css';
 
 const productDetails = {
@@ -165,12 +165,7 @@ const productDetails = {
   }
 };
 
-const heroImages = [
-  'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
-  'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
-];
+
 
 const Modal = ({ product, onClose }) => {
   if (!product) return null;
@@ -260,14 +255,12 @@ const Modal = ({ product, onClose }) => {
 };
 
 const LandingPage = () => {
-  const [currentImage, setCurrentImage] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isScrolling, setIsScrolling] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [isVisible, setIsVisible] = useState(false);
-  const sectionsRef = useRef({});
 
   // Smooth scroll function
   const scrollToSection = (elementId) => {
@@ -377,13 +370,7 @@ const LandingPage = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Hero image slider
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImage((prev) => (prev + 1) % heroImages.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+
 
   // Initial animation
   useEffect(() => {
