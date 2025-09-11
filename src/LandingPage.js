@@ -286,6 +286,21 @@ const LandingPage = () => {
     if (!isScrolling) {
       scrollToSection(sectionId);
       setIsMenuOpen(false);
+      // Remove body scroll lock when menu closes
+      document.body.classList.remove('menu-open');
+    }
+  };
+
+  // Handle mobile menu toggle
+  const handleMenuToggle = () => {
+    const newMenuState = !isMenuOpen;
+    setIsMenuOpen(newMenuState);
+    
+    // Toggle body scroll lock
+    if (newMenuState) {
+      document.body.classList.add('menu-open');
+    } else {
+      document.body.classList.remove('menu-open');
     }
   };
 
@@ -377,6 +392,26 @@ const LandingPage = () => {
     setIsVisible(true);
   }, []);
 
+  // Cleanup body scroll lock on unmount
+  useEffect(() => {
+    return () => {
+      document.body.classList.remove('menu-open');
+    };
+  }, []);
+
+  // Close menu on escape key
+  useEffect(() => {
+    const handleEscapeKey = (event) => {
+      if (event.key === 'Escape' && isMenuOpen) {
+        setIsMenuOpen(false);
+        document.body.classList.remove('menu-open');
+      }
+    };
+
+    document.addEventListener('keydown', handleEscapeKey);
+    return () => document.removeEventListener('keydown', handleEscapeKey);
+  }, [isMenuOpen]);
+
   return (
     <div className={`landing-page ${isVisible ? 'visible' : ''}`}>
       {/* Header */}
@@ -431,13 +466,24 @@ const LandingPage = () => {
 
         <button 
           className={`mobile-menu-btn ${isMenuOpen ? 'open' : ''}`}
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          onClick={handleMenuToggle}
+          aria-label="Toggle mobile menu"
+          aria-expanded={isMenuOpen}
         >
           <span></span>
           <span></span>
           <span></span>
         </button>
       </header>
+
+      {/* Mobile Menu Overlay */}
+      <div 
+        className={`mobile-menu-overlay ${isMenuOpen ? 'open' : ''}`}
+        onClick={() => {
+          setIsMenuOpen(false);
+          document.body.classList.remove('menu-open');
+        }}
+      ></div>
 
       {/* Hero Section */}
       <section className="hero" id="home">
