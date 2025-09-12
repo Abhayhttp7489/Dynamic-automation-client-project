@@ -1216,6 +1216,40 @@ body, .landing-page {
   margin-top: 1rem;
 }
 
+/* Show More Button Styles */
+.show-more-container {
+  text-align: center;
+  margin-top: 2rem;
+  padding: 1rem 0;
+}
+
+.show-more-btn {
+  background: linear-gradient(135deg, var(--accent-blue) 0%, var(--main-blue) 100%);
+  color: var(--white);
+  border: none;
+  padding: 0.8rem 2rem;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.show-more-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+  background: linear-gradient(135deg, var(--main-blue) 0%, var(--accent-blue) 100%);
+}
+
+.show-more-btn:active {
+  transform: translateY(0);
+}
+
 /* Responsive adjustments */
 @media (max-width: 1200px) {
   .applications-grid {
@@ -1321,6 +1355,12 @@ body, .landing-page {
     transition: none;
     will-change: auto;
   }
+  
+  /* Show More Button Responsive */
+  .show-more-btn {
+    padding: 0.7rem 1.5rem;
+    font-size: 0.9rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1395,6 +1435,12 @@ body, .landing-page {
   .product-card .view-btn {
     padding: 0.6rem 1rem;
     font-size: 0.75rem;
+  }
+  
+  /* Show More Button Responsive */
+  .show-more-btn {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.85rem;
   }
 }
 

@@ -258,9 +258,89 @@ const LandingPage = () => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isScrolling, setIsScrolling] = useState(false);
   const [scrollY, setScrollY] = useState(0);
+  const [showAllSugarApps, setShowAllSugarApps] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [isVisible, setIsVisible] = useState(false);
+
+  // Sugar Mill Applications Data
+  const sugarApplications = [
+    {
+      title: "AC Drives for Sugar Milling Applications",
+      image: "https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=400&q=80",
+      alt: "AC Drives for Sugar Milling"
+    },
+    {
+      title: "Bagging Machine",
+      image: "https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=400&q=80",
+      alt: "Bagging Machine"
+    },
+    {
+      title: "DC Drives with Automation for Centrifugal Machines",
+      image: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=400&q=80",
+      alt: "DC Drives with Automation for Centrifugal Machines"
+    },
+    {
+      title: "Repairing Work / Job Work / Supply",
+      image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80",
+      alt: "Repairing Work / Job Work / Supply"
+    },
+    {
+      title: "AC/DC Drives Power Card, Control Card, Field Card (All Makes)",
+      image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80",
+      alt: "AC/DC Drives Power Card, Control Card, Field Card"
+    },
+    {
+      title: "IGBT of All Makes Drives",
+      image: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=400&q=80",
+      alt: "IGBT of All Makes Drives"
+    },
+    {
+      title: "Any Type of PLC, Controller",
+      image: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=400&q=80",
+      alt: "Any Type of PLC, Controller"
+    },
+    {
+      title: "AC/DC Complete Drive of All Makes",
+      image: "https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=400&q=80",
+      alt: "AC/DC Complete Drive of All Makes"
+    },
+    {
+      title: "All Makes Breaker",
+      image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80",
+      alt: "All Makes Breaker"
+    },
+    {
+      title: "Pan Automation",
+      image: "https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=400&q=80",
+      alt: "Pan Automation"
+    },
+    {
+      title: "Boiler Automation with All Instruments & Electrical Panel Erection and Commissioning (Triveni Sugars, DCM Cement, etc.)",
+      image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80",
+      alt: "Boiler Automation with All Instruments & Electrical Panel Erection and Commissioning"
+    },
+    {
+      title: "Mill Automation with All Instruments & Electrical Panel Erection and Commissioning",
+      image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80",
+      alt: "Mill Automation with All Instruments & Electrical Panel Erection and Commissioning"
+    },
+    {
+      title: "Turbine Electrical Metering Panel & Instruments Panel Erection and Commissioning (Triveni Sugars, DCM Cement, etc.)",
+      image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80",
+      alt: "Turbine Electrical Metering Panel & Instruments Panel Erection and Commissioning"
+    },
+    {
+      title: "VFDs and DC Drive for Other Applications & Power Factor Control Panel",
+      image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80",
+      alt: "VFDs and DC Drive for Other Applications & Power Factor Control Panel"
+    },
+    {
+      title: "Thyristor, Fuse, DC Tachogenerator, Proximity, Limit Switch, Transmitter, and Field Instruments",
+      image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80",
+      alt: "Thyristor, Fuse, DC Tachogenerator, Proximity, Limit Switch, Transmitter, and Field Instruments"
+    }
+  ];
 
   // Smooth scroll function
   const scrollToSection = (elementId) => {
@@ -628,111 +708,25 @@ const LandingPage = () => {
           >
             <h3>Sugar Applications</h3>
             <div className="applications-grid">
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=400&q=80" alt="AC Drives for Sugar Milling" />
+              {sugarApplications.slice(0, showAllSugarApps ? sugarApplications.length : 6).map((app, index) => (
+                <div key={index} className="application-card">
+                  <div className="card-image">
+                    <img src={app.image} alt={app.alt} />
+                  </div>
+                  <h4>{app.title}</h4>
                 </div>
-                <h4>AC Drives for Sugar Milling Applications</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=400&q=80" alt="Bagging Machine" />
-                </div>
-                <h4>Bagging Machine</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=400&q=80" alt="DC Drives with Automation for Centrifugal Machines" />
-                </div>
-                <h4>DC Drives with Automation for Centrifugal Machines</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80" alt="Repairing Work / Job Work / Supply" />
-                </div>
-                <h4>Repairing Work / Job Work / Supply</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80" alt="AC/DC Drives Power Card, Control Card, Field Card" />
-                </div>
-                <h4>AC/DC Drives Power Card, Control Card, Field Card (All Makes)</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=400&q=80" alt="IGBT of All Makes Drives" />
-                </div>
-                <h4>IGBT of All Makes Drives</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=400&q=80" alt="Any Type of PLC, Controller" />
-                </div>
-                <h4>Any Type of PLC, Controller</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=400&q=80" alt="AC/DC Complete Drive of All Makes" />
-                </div>
-                <h4>AC/DC Complete Drive of All Makes</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80" alt="All Makes Breaker" />
-                </div>
-                <h4>All Makes Breaker</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=400&q=80" alt="Pan Automation" />
-                </div>
-                <h4>Pan Automation</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Boiler Automation with All Instruments & Electrical Panel Erection and Commissioning" />
-                </div>
-                <h4>Boiler Automation with All Instruments & Electrical Panel Erection and Commissioning (Triveni Sugars, DCM Cement, etc.)</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Mill Automation with All Instruments & Electrical Panel Erection and Commissioning" />
-                </div>
-                <h4>Mill Automation with All Instruments & Electrical Panel Erection and Commissioning</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Turbine Electrical Metering Panel & Instruments Panel Erection and Commissioning" />
-                </div>
-                <h4>Turbine Electrical Metering Panel & Instruments Panel Erection and Commissioning (Triveni Sugars, DCM Cement, etc.)</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="VFDs and DC Drive for Other Applications & Power Factor Control Panel" />
-                </div>
-                <h4>VFDs and DC Drive for Other Applications & Power Factor Control Panel</h4>
-              </div>
-              
-              <div className="application-card">
-                <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Thyristor, Fuse, DC Tachogenerator, Proximity, Limit Switch, Transmitter, and Field Instruments" />
-                </div>
-                <h4>Thyristor, Fuse, DC Tachogenerator, Proximity, Limit Switch, Transmitter, and Field Instruments</h4>
-              </div>
+              ))}
             </div>
+            {sugarApplications.length > 6 && (
+              <div className="show-more-container">
+                <button 
+                  className="show-more-btn"
+                  onClick={() => setShowAllSugarApps(!showAllSugarApps)}
+                >
+                  {showAllSugarApps ? 'Show Less' : `Show More (${sugarApplications.length - 6} more)`}
+                </button>
+              </div>
+            )}
           </div>
           
           {/* Rolling Mill Applications Section */}
