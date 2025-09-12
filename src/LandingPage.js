@@ -375,15 +375,37 @@ const LandingPage = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Parallax scrolling effect
+  // Parallax scrolling effect and image error handling
   useEffect(() => {
     const handleScroll = () => {
       setScrollY(window.scrollY);
     };
 
+    // Handle image loading errors
+    const handleImageError = (e) => {
+      const img = e.target;
+      const cardImage = img.closest('.card-image');
+      if (cardImage) {
+        cardImage.classList.add('image-error');
+        img.style.display = 'none';
+      }
+    };
+
+    // Add error handlers to all images
+    const images = document.querySelectorAll('.card-image img');
+    images.forEach(img => {
+      img.addEventListener('error', handleImageError);
+    });
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    
+    return () => {
+       window.removeEventListener('scroll', handleScroll);
+       images.forEach(img => {
+         img.removeEventListener('error', handleImageError);
+       });
+     };
+   }, []);
 
 
 
@@ -608,70 +630,70 @@ const LandingPage = () => {
             <div className="applications-grid">
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="AC Drives for Sugar Milling" />
+                  <img src="https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=400&q=80" alt="AC Drives for Sugar Milling" />
                 </div>
                 <h4>AC Drives for Sugar Milling Applications</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Bagging Machine" />
+                  <img src="https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=400&q=80" alt="Bagging Machine" />
                 </div>
                 <h4>Bagging Machine</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="DC Drives with Automation for Centrifugal Machines" />
+                  <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=400&q=80" alt="DC Drives with Automation for Centrifugal Machines" />
                 </div>
                 <h4>DC Drives with Automation for Centrifugal Machines</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Repairing Work / Job Work / Supply" />
+                  <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80" alt="Repairing Work / Job Work / Supply" />
                 </div>
                 <h4>Repairing Work / Job Work / Supply</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="AC/DC Drives Power Card, Control Card, Field Card" />
+                  <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80" alt="AC/DC Drives Power Card, Control Card, Field Card" />
                 </div>
                 <h4>AC/DC Drives Power Card, Control Card, Field Card (All Makes)</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="IGBT of All Makes Drives" />
+                  <img src="https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=400&q=80" alt="IGBT of All Makes Drives" />
                 </div>
                 <h4>IGBT of All Makes Drives</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Any Type of PLC, Controller" />
+                  <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=400&q=80" alt="Any Type of PLC, Controller" />
                 </div>
                 <h4>Any Type of PLC, Controller</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="AC/DC Complete Drive of All Makes" />
+                  <img src="https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=400&q=80" alt="AC/DC Complete Drive of All Makes" />
                 </div>
                 <h4>AC/DC Complete Drive of All Makes</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="All Makes Breaker" />
+                  <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80" alt="All Makes Breaker" />
                 </div>
                 <h4>All Makes Breaker</h4>
               </div>
               
               <div className="application-card">
                 <div className="card-image">
-                  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="Pan Automation" />
+                  <img src="https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=400&q=80" alt="Pan Automation" />
                 </div>
                 <h4>Pan Automation</h4>
               </div>
@@ -753,9 +775,9 @@ const LandingPage = () => {
               <div className="application-card">
                 <div className="card-image">
                   <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80" alt="DC Drives for Tail Breaker Application" />
-          </div>
+                </div>
                 <h4>DC Drives for Tail Breaker Application</h4>
-        </div>
+              </div>
               
               <div className="application-card">
                 <div className="card-image">
